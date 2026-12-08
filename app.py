@@ -21,6 +21,29 @@ from PIL import Image  # noqa: E402
 from tower_agent import config, data_tools  # noqa: E402
 
 st.set_page_config(page_title="Tower Site Assistant", page_icon="📡", layout="wide")
+
+st.markdown(
+    """
+    <style>
+      #MainMenu {visibility: hidden;}
+      footer {visibility: hidden;}
+      [data-testid="stAppDeployButton"] {display: none;}
+      .block-container {padding-top: 2.4rem; padding-bottom: 3rem; max-width: 1100px;}
+      .tower-hero {padding: 1.15rem 1.4rem; border-radius: 16px;
+        background: linear-gradient(135deg, #0F766E 0%, #115E59 100%);
+        color: #ffffff; margin-bottom: 1.1rem; box-shadow: 0 6px 18px rgba(15,118,110,.18);}
+      .tower-hero h1 {font-size: 1.75rem; margin: 0 0 .3rem 0; color: #ffffff; font-weight: 700;}
+      .tower-hero p {margin: 0; color: #D1FAE5; font-size: .95rem;}
+      .tower-badge {display: inline-block; margin-top: .65rem; padding: .18rem .65rem;
+        font-size: .72rem; font-weight: 600; letter-spacing: .03em; text-transform: uppercase;
+        background: rgba(255,255,255,.18); border-radius: 999px; color: #ffffff;}
+      .stButton > button {border-radius: 10px; font-weight: 600;}
+      [data-testid="stMetric"] {background: #F4F6F8; border: 1px solid #E5E7EB;
+        border-radius: 12px; padding: .7rem .9rem;}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 UPLOAD_DIR = config.IMAGES_DIR / "uploads"
 MAX_UPLOAD_MB = 8
 
@@ -54,6 +77,7 @@ def save_upload(file) -> str:
 # ============================================================================ sidebar: inputs
 st.sidebar.title("📡 Tower Site Assistant")
 st.sidebar.caption("AI field assistant · fictional training data · read-only")
+st.sidebar.divider()
 
 cases = test_cases()
 preset = st.sidebar.selectbox(
@@ -112,14 +136,21 @@ with st.sidebar.expander("Site register / incident lookup (no LLM)"):
         st.caption("Pick a site to preview its records.")
 
 # ============================================================================ main: question
-st.title("Field Engineer Assistant")
-st.caption("Ask about panel codes, procedures, site history — or attach a photo.")
-question = st.text_area("Question", value=case["question"] if case else "", height=90,
-                        placeholder="e.g. The panel shows A-17 on the NS-200. What does it mean and what should I do?",
-                        key=f"q_{preset}")
-c1, c2 = st.columns([1, 4])
-run = c1.button("Ask assistant", type="primary", disabled=not question.strip(), use_container_width=True)
-c2.caption("Each answer uses 2 AI calls · Free tier: ~20 questions/day per model.")
+st.markdown(
+    '<div class="tower-hero">'
+    '<h1>Field Engineer Assistant</h1>'
+    '<p>Ask about panel codes, procedures, site history — or attach a photo.</p>'
+    '<span class="tower-badge">Read-only · Fictional training data</span>'
+    '</div>',
+    unsafe_allow_html=True,
+)
+with st.container(border=True):
+    question = st.text_area("Question", value=case["question"] if case else "", height=90,
+                            placeholder="e.g. The panel shows A-17 on the NS-200. What does it mean and what should I do?",
+                            key=f"q_{preset}")
+    c1, c2 = st.columns([1, 4])
+    run = c1.button("Ask assistant", type="primary", disabled=not question.strip(), use_container_width=True)
+    c2.caption("Each answer uses 2 AI calls · Free tier: ~20 questions/day per model.")
 
 if case:
     with st.expander("Expected result for this test case (for your scoring only - not shown to the agent)"):
