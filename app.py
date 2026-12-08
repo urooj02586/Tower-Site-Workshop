@@ -20,7 +20,7 @@ from PIL import Image  # noqa: E402
 
 from tower_agent import config, data_tools  # noqa: E402
 
-st.set_page_config(page_title="Tower Site Agent", page_icon="📡", layout="wide")
+st.set_page_config(page_title="Tower Site Assistant", page_icon="📡", layout="wide")
 UPLOAD_DIR = config.IMAGES_DIR / "uploads"
 MAX_UPLOAD_MB = 8
 
@@ -52,8 +52,8 @@ def save_upload(file) -> str:
 
 
 # ============================================================================ sidebar: inputs
-st.sidebar.title("📡 Tower Site Agent")
-st.sidebar.caption("Fictional training data · read-only assistant")
+st.sidebar.title("📡 Tower Site Assistant")
+st.sidebar.caption("AI field assistant · fictional training data · read-only")
 
 cases = test_cases()
 preset = st.sidebar.selectbox(
@@ -112,13 +112,14 @@ with st.sidebar.expander("Site register / incident lookup (no LLM)"):
         st.caption("Pick a site to preview its records.")
 
 # ============================================================================ main: question
-st.title("Field engineer assistant")
+st.title("Field Engineer Assistant")
+st.caption("Ask about panel codes, procedures, site history — or attach a photo.")
 question = st.text_area("Question", value=case["question"] if case else "", height=90,
-                        placeholder="e.g. The panel shows A-17. What does it mean and what should I do?",
+                        placeholder="e.g. The panel shows A-17 on the NS-200. What does it mean and what should I do?",
                         key=f"q_{preset}")
 c1, c2 = st.columns([1, 4])
-run = c1.button("Ask", type="primary", disabled=not question.strip())
-c2.caption("Each question uses 2 Gemini calls (plan + answer). Free tier: ~20 calls/model/day.")
+run = c1.button("Ask assistant", type="primary", disabled=not question.strip(), use_container_width=True)
+c2.caption("Each answer uses 2 AI calls · Free tier: ~20 questions/day per model.")
 
 if case:
     with st.expander("Expected result for this test case (for your scoring only - not shown to the agent)"):
@@ -135,7 +136,7 @@ if run:
 
 res = st.session_state.get("result")
 if not res:
-    st.info("Pick a test case or type a question, optionally choose a site and an image, then press **Ask**.")
+    st.info("Choose a test case or type a question, optionally add a site or photo, then press **Ask assistant**.")
     st.stop()
 if res.get("error"):
     st.error(res["error"])
@@ -191,7 +192,7 @@ with right:
 
 # ============================================================================ pipeline internals
 st.divider()
-st.subheader("How the agent got there")
+st.subheader("How the answer was built")
 t1, t2, t3, t4, t5 = st.tabs(["Query plan", "Tool gate", "Tool trace", "Retrieved chunks", "Raw JSON"])
 with t1:
     st.caption(f"mode: {res['plan_mode']}  ·  resolved: {res['resolved']}")
